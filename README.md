@@ -20,6 +20,36 @@ To keep it around, move the bundle where you want it:
 cp -R dist/TimeZone.app /Applications/
 ```
 
+## Sharing it with someone else
+
+The app is **ad-hoc signed**, so Gatekeeper rejects it once it has been downloaded or
+AirDropped (`spctl -a dist/TimeZone.app` reports `rejected`). Removing that friction
+entirely needs a paid Apple Developer ID plus notarisation. Two ways around it:
+
+**If they can run Xcode** — send them the repo. Locally built apps are never quarantined,
+so there's no warning to click through at all:
+
+```bash
+git clone <your-repo-url> && cd TimeZone && ./Scripts/build-app.sh --run
+```
+
+**If they just want the app** — build universal so it also runs on Intel Macs, zip it,
+and send that:
+
+```bash
+./Scripts/build-app.sh --universal && ditto -c -k --keepParent dist/TimeZone.app ~/Desktop/TimeZone.zip
+```
+
+They unzip, drag `TimeZone.app` to `/Applications`, and clear the download flag once:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/TimeZone.app
+```
+
+Without that command macOS refuses to open it. On macOS 15 and later, right-clicking →
+Open no longer bypasses this for unsigned apps; the alternative is **System Settings →
+Privacy & Security → Open Anyway** after the first blocked attempt.
+
 ## Using it
 
 The menu bar popover is for reading, and it's deliberately read-only apart from the slider:
