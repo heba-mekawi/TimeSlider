@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds TimeZone.app from the SwiftPM executable.
+# Builds TimeSlider.app from the SwiftPM executable.
 #
 #   ./Scripts/build-app.sh              build only (this Mac's architecture)
 #   ./Scripts/build-app.sh --run        build, then relaunch the app
@@ -13,8 +13,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-APP_NAME="TimeZone"
-BINARY="TimeZoneWidget"
+APP_NAME="TimeSlider"
+BINARY="TimeSlider"
 CONFIG="release"
 APP="dist/${APP_NAME}.app"
 

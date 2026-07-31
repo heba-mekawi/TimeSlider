@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "TimeZoneWidget",
+    name: "TimeSlider",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
-            name: "TimeZoneWidget",
-            path: "Sources/TimeZoneWidget"
+            name: "TimeSlider",
+            path: "Sources/TimeSlider"
         ),
         .testTarget(
-            name: "TimeZoneWidgetTests",
-            dependencies: ["TimeZoneWidget"],
-            path: "Tests/TimeZoneWidgetTests"
+            name: "TimeSliderTests",
+            dependencies: ["TimeSlider"],
+            path: "Tests/TimeSliderTests"
         ),
     ]
 )

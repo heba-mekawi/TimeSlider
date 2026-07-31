@@ -1,7 +1,10 @@
-# TimeZone
+# TimeSlider
 
-A macOS menu bar timezone converter. Pick two or more cities, see the current time in
-each, and drag a slider to find out what any moment of your day is for all of them at once.
+**Slide through your day across every timezone** — a macOS menu bar app.
+
+Pick the cities you care about and see the current time in each. Then drag the slider: every
+city moves together, so "if we meet at 3 PM my time, what's that for them?" is one gesture
+instead of mental arithmetic.
 
 Requires macOS 14+. Built with SwiftUI `MenuBarExtra`; no dependencies.
 
@@ -11,39 +14,39 @@ Requires macOS 14+. Built with SwiftUI `MenuBarExtra`; no dependencies.
 ./Scripts/build-app.sh --run
 ```
 
-That produces `dist/TimeZone.app` and launches it. Look for the globe in your menu bar —
+That produces `dist/TimeSlider.app` and launches it. Look for the globe in your menu bar —
 there's no Dock icon (`LSUIElement`). Drop `--run` to build without launching.
 
 To keep it around, move the bundle where you want it:
 
 ```bash
-cp -R dist/TimeZone.app /Applications/
+cp -R dist/TimeSlider.app /Applications/
 ```
 
 ## Sharing it with someone else
 
 The app is **ad-hoc signed**, so Gatekeeper rejects it once it has been downloaded or
-AirDropped (`spctl -a dist/TimeZone.app` reports `rejected`). Removing that friction
+AirDropped (`spctl -a dist/TimeSlider.app` reports `rejected`). Removing that friction
 entirely needs a paid Apple Developer ID plus notarisation. Two ways around it:
 
 **If they can run Xcode** — send them the repo. Locally built apps are never quarantined,
 so there's no warning to click through at all:
 
 ```bash
-git clone <your-repo-url> && cd TimeZone && ./Scripts/build-app.sh --run
+git clone <your-repo-url> && cd TimeSlider && ./Scripts/build-app.sh --run
 ```
 
 **If they just want the app** — build universal so it also runs on Intel Macs, zip it,
 and send that:
 
 ```bash
-./Scripts/build-app.sh --universal && ditto -c -k --keepParent dist/TimeZone.app ~/Desktop/TimeZone.zip
+./Scripts/build-app.sh --universal && ditto -c -k --keepParent dist/TimeSlider.app ~/Desktop/TimeSlider.zip
 ```
 
-They unzip, drag `TimeZone.app` to `/Applications`, and clear the download flag once:
+They unzip, drag `TimeSlider.app` to `/Applications`, and clear the download flag once:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/TimeZone.app
+xattr -dr com.apple.quarantine /Applications/TimeSlider.app
 ```
 
 Without that command macOS refuses to open it. On macOS 15 and later, right-clicking →
@@ -99,7 +102,7 @@ DST-active zone (`Europe/London` on BST), and a date-line rollover (`Pacific/Auc
 
 | Path | What's in it |
 | --- | --- |
-| `TimeZoneWidgetApp.swift` | `@main`, the `MenuBarExtra` scene, menu bar label, snapshot tooling |
+| `TimeSliderApp.swift` | `@main`, the `MenuBarExtra` scene, menu bar label, snapshot tooling |
 | `State/AppState.swift` | All mutable state: cities, scrub position, live mode, step, persistence |
 | `Support/Formatters.swift` | Every date calculation and string; cached formatters |
 | `Support/SettingsWindow.swift` | Owns the Settings window and its activation policy |
@@ -127,22 +130,22 @@ PNG instead. These are all env-gated and inert in normal use.
 
 | Variable | Effect |
 | --- | --- |
-| `TIMEZONE_DEBUG_WINDOW=1` | Also open the UI in an ordinary window |
-| `TIMEZONE_SNAPSHOT=<path>` | Render the UI to a PNG, then exit |
-| `TIMEZONE_SNAPSHOT_VIEW=settings\|settings-cities\|settings-general` | Which surface to capture (default: the popover) |
-| `TIMEZONE_DEFAULTS_SUITE=<name>` | Persist to a throwaway domain instead of real prefs |
-| `TIMEZONE_SNAPSHOT_CITIES=Tokyo,London` | Add cities before capture |
-| `TIMEZONE_SNAPSHOT_SCRUB=930` | Scrub to a given minute-of-day (930 = 3:30 PM) |
-| `TIMEZONE_SNAPSHOT_STEP=30\|60` | Set the slider step before capture |
-| `TIMEZONE_SNAPSHOT_PIN=<city>` | Pin a city before capture |
-| `TIMEZONE_SNAPSHOT_APPEARANCE=light\|dark` | Force an appearance |
-| `TIMEZONE_SNAPSHOT_DELAY=<seconds>` | Layout settle time before capture (default 1.5) |
-| `TIMEZONE_SMOKE_SETTINGS=1` | Open Settings, print whether it took keyboard focus, exit |
+| `TIMESLIDER_DEBUG_WINDOW=1` | Also open the UI in an ordinary window |
+| `TIMESLIDER_SNAPSHOT=<path>` | Render the UI to a PNG, then exit |
+| `TIMESLIDER_SNAPSHOT_VIEW=settings\|settings-cities\|settings-general` | Which surface to capture (default: the popover) |
+| `TIMESLIDER_DEFAULTS_SUITE=<name>` | Persist to a throwaway domain instead of real prefs |
+| `TIMESLIDER_SNAPSHOT_CITIES=Tokyo,London` | Add cities before capture |
+| `TIMESLIDER_SNAPSHOT_SCRUB=930` | Scrub to a given minute-of-day (930 = 3:30 PM) |
+| `TIMESLIDER_SNAPSHOT_STEP=30\|60` | Set the slider step before capture |
+| `TIMESLIDER_SNAPSHOT_PIN=<city>` | Pin a city before capture |
+| `TIMESLIDER_SNAPSHOT_APPEARANCE=light\|dark` | Force an appearance |
+| `TIMESLIDER_SNAPSHOT_DELAY=<seconds>` | Layout settle time before capture (default 1.5) |
+| `TIMESLIDER_SMOKE_SETTINGS=1` | Open Settings, print whether it took keyboard focus, exit |
 
 ```bash
-TIMEZONE_DEFAULTS_SUITE=tz.tmp TIMEZONE_SNAPSHOT=/tmp/ui.png \
-  TIMEZONE_SNAPSHOT_CITIES="Tokyo,London" TIMEZONE_SNAPSHOT_SCRUB=930 \
-  ./dist/TimeZone.app/Contents/MacOS/TimeZoneWidget
+TIMESLIDER_DEFAULTS_SUITE=tz.tmp TIMESLIDER_SNAPSHOT=/tmp/ui.png \
+  TIMESLIDER_SNAPSHOT_CITIES="Tokyo,London" TIMESLIDER_SNAPSHOT_SCRUB=930 \
+  ./dist/TimeSlider.app/Contents/MacOS/TimeSlider
 ```
 
 The snapshot uses `NSView.cacheDisplay`, not `ImageRenderer`, so it captures the real view
@@ -154,6 +157,6 @@ Two gotchas, both discovered the hard way:
 - `cacheDisplay` drops SwiftUI's text layers unless the captured view has an opaque or
   material background. The popover has one naturally; the `settings-*` hosts add one just
   for capture. Without it you get a picture of the `List` rows and nothing else.
-- `TIMEZONE_SNAPSHOT_VIEW=settings` captures the real `TabView`, which is subject to that
+- `TIMESLIDER_SNAPSHOT_VIEW=settings` captures the real `TabView`, which is subject to that
   same limitation on its own chrome. Use `settings-cities` / `settings-general` to verify
   content — they host a tab's body directly.

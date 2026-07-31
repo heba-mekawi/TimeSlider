@@ -13,10 +13,10 @@ final class AppState {
     /// the AppKit debug window both need to observe the same state, and a menu bar app has
     /// exactly one of these by construction. Tests build their own with custom defaults.
     ///
-    /// `TIMEZONE_DEFAULTS_SUITE` redirects persistence to a throwaway domain, so snapshot
+    /// `TIMESLIDER_DEFAULTS_SUITE` redirects persistence to a throwaway domain, so snapshot
     /// and smoke runs don't disturb the real preferences.
     static let shared: AppState = {
-        let suite = ProcessInfo.processInfo.environment["TIMEZONE_DEFAULTS_SUITE"]
+        let suite = ProcessInfo.processInfo.environment["TIMESLIDER_DEFAULTS_SUITE"]
         let defaults = suite.flatMap { UserDefaults(suiteName: $0) } ?? .standard
         return AppState(store: defaults)
     }()

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import TimeZoneWidget
+@testable import TimeSlider
 
 /// All fixtures are the instant 2026-07-30 15:00:00 UTC.
 /// London is on BST (+1) that day, Kolkata is +5:30 year-round, and Auckland (+12) has

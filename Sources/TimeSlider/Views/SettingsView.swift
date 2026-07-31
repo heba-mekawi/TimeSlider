@@ -120,7 +120,8 @@ struct GeneralSettingsTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
-                SectionHeader("Time Slider", detail: nil)
+                // Not "Time Slider" — that now reads as the app's own name.
+                SectionHeader("Slider Steps", detail: nil)
 
                 Picker("Drag in steps of", selection: stepSelection) {
                     ForEach(ScrubStep.allCases) { step in
@@ -141,7 +142,7 @@ struct GeneralSettingsTab: View {
             VStack(alignment: .leading, spacing: 6) {
                 SectionHeader("Startup", detail: nil)
 
-                Toggle("Launch TimeZone at login", isOn: $launchAtLogin)
+                Toggle("Launch TimeSlider at login", isOn: $launchAtLogin)
                     .toggleStyle(.switch)
                     .controlSize(.small)
                     .font(.system(size: 12))
@@ -167,7 +168,7 @@ struct GeneralSettingsTab: View {
 
             HStack {
                 Spacer()
-                Button("Quit TimeZone") { NSApplication.shared.terminate(nil) }
+                Button("Quit TimeSlider") { NSApplication.shared.terminate(nil) }
                     .controlSize(.small)
             }
         }

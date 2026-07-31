@@ -3,7 +3,7 @@ import Combine
 import SwiftUI
 
 @main
-struct TimeZoneWidgetApp: App {
+struct TimeSliderApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     private var state: AppState { .shared }
@@ -44,7 +44,7 @@ private struct MenuBarLabel: View {
     }
 }
 
-/// Opens the UI in an ordinary window when `TIMEZONE_DEBUG_WINDOW=1`.
+/// Opens the UI in an ordinary window when `TIMESLIDER_DEBUG_WINDOW=1`.
 ///
 /// A menu bar popover can't be clicked open from a script, so this is how the full
 /// interface gets screenshotted and verified without accessibility permissions. Built
@@ -60,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Smoke check: open the real Settings window and report whether it took keyboard
         // focus. An accessory app that can't focus its own search field is broken in a way
         // no screenshot would show.
-        if environment["TIMEZONE_SMOKE_SETTINGS"] == "1" {
+        if environment["TIMESLIDER_SMOKE_SETTINGS"] == "1" {
             SettingsWindowController.shared.show()
             Task {
                 try? await Task.sleep(for: .seconds(1.5))
@@ -70,16 +70,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        let snapshotPath = environment["TIMEZONE_SNAPSHOT"]
-        guard environment["TIMEZONE_DEBUG_WINDOW"] == "1" || snapshotPath != nil else { return }
+        let snapshotPath = environment["TIMESLIDER_SNAPSHOT"]
+        guard environment["TIMESLIDER_DEBUG_WINDOW"] == "1" || snapshotPath != nil else { return }
 
         applySnapshotState()
 
-        // `TIMEZONE_SNAPSHOT_VIEW` picks which surface to capture. The two `settings-*`
+        // `TIMESLIDER_SNAPSHOT_VIEW` picks which surface to capture. The two `settings-*`
         // values host a tab's content without the `TabView` wrapper, because
         // `cacheDisplay` can't capture SwiftUI text nested inside one.
         let hosting: NSViewController
-        switch environment["TIMEZONE_SNAPSHOT_VIEW"] {
+        switch environment["TIMESLIDER_SNAPSHOT_VIEW"] {
         case "settings":
             hosting = NSHostingController(rootView: SettingsView(state: .shared))
         // The explicit background is not cosmetic: without an opaque/material backing,
@@ -97,7 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             hosting = NSHostingController(rootView: PopoverRootView(state: .shared))
         }
         let window = NSWindow(contentViewController: hosting)
-        window.title = "TimeZone (debug)"
+        window.title = "TimeSlider (debug)"
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.center()
@@ -112,7 +112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Give SwiftUI a beat to lay out and let the material resolve, then snapshot
             // and exit. `cacheDisplay` reads the real view hierarchy, so unlike
             // `ImageRenderer` it captures AppKit-backed content such as `List`.
-            let delay = environment["TIMEZONE_SNAPSHOT_DELAY"].flatMap(Double.init) ?? 1.5
+            let delay = environment["TIMESLIDER_SNAPSHOT_DELAY"].flatMap(Double.init) ?? 1.5
             Task {
                 try? await Task.sleep(for: .seconds(delay))
                 writeSnapshot(to: snapshotPath)
@@ -122,28 +122,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Optional knobs so a snapshot run can capture states you'd otherwise have to click
-    /// into: `TIMEZONE_SNAPSHOT_CITIES=Tokyo,London`, `TIMEZONE_SNAPSHOT_SCRUB=945`,
-    /// `TIMEZONE_SNAPSHOT_STEP=60`, `TIMEZONE_SNAPSHOT_VIEW=settings`.
+    /// into: `TIMESLIDER_SNAPSHOT_CITIES=Tokyo,London`, `TIMESLIDER_SNAPSHOT_SCRUB=945`,
+    /// `TIMESLIDER_SNAPSHOT_STEP=60`, `TIMESLIDER_SNAPSHOT_VIEW=settings`.
     private func applySnapshotState() {
-        if let names = environment["TIMEZONE_SNAPSHOT_CITIES"] {
+        if let names = environment["TIMESLIDER_SNAPSHOT_CITIES"] {
             for name in names.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) }) {
                 if let city = CityCatalog.curated.first(where: { $0.name == name }) {
                     AppState.shared.add(city)
                 }
             }
         }
-        if let pin = environment["TIMEZONE_SNAPSHOT_PIN"],
+        if let pin = environment["TIMESLIDER_SNAPSHOT_PIN"],
            let entry = AppState.shared.zones.first(where: { $0.city == pin }) {
             AppState.shared.togglePin(entry)
         }
-        if let step = environment["TIMEZONE_SNAPSHOT_STEP"].flatMap(Int.init).flatMap(ScrubStep.init) {
+        if let step = environment["TIMESLIDER_SNAPSHOT_STEP"].flatMap(Int.init).flatMap(ScrubStep.init) {
             AppState.shared.setScrubStep(step)
         }
         // After the step, so the scrub position snaps to the step being tested.
-        if let scrub = environment["TIMEZONE_SNAPSHOT_SCRUB"].flatMap(Double.init) {
+        if let scrub = environment["TIMESLIDER_SNAPSHOT_SCRUB"].flatMap(Double.init) {
             AppState.shared.setScrub(scrub)
         }
-        switch environment["TIMEZONE_SNAPSHOT_APPEARANCE"] {
+        switch environment["TIMESLIDER_SNAPSHOT_APPEARANCE"] {
         case "light": NSApp.appearance = NSAppearance(named: .aqua)
         case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
         default: break

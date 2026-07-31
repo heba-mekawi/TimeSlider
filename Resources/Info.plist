@@ -5,15 +5,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>TimeZoneWidget</string>
+	<string>TimeSlider</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.hebamekawi.TimeZone</string>
+	<string>com.hebamekawi.TimeSlider</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>TimeZone</string>
+	<string>TimeSlider</string>
 	<key>CFBundleDisplayName</key>
-	<string>TimeZone</string>
+	<string>TimeSlider</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

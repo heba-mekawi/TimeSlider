@@ -24,7 +24,7 @@ enum LaunchAtLogin {
         } catch {
             // The usual cause is running from a build directory: macOS will only honour
             // a login item for an ad-hoc signed app once it lives in /Applications.
-            return "Couldn't \(enabled ? "enable" : "disable") launch at login. Move TimeZone.app to /Applications and try again."
+            return "Couldn't \(enabled ? "enable" : "disable") launch at login. Move TimeSlider.app to /Applications and try again."
         }
     }
 }

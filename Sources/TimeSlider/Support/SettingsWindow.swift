@@ -22,7 +22,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
         let hosting = NSHostingController(rootView: SettingsView(state: .shared))
         let window = NSWindow(contentViewController: hosting)
-        window.title = "TimeZone Settings"
+        window.title = "TimeSlider Settings"
         window.styleMask = [.titled, .closable]
         window.delegate = self
         // Without this, closing the window deallocates it and the next `show()` would
