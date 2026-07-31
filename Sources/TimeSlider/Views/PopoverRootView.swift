@@ -29,7 +29,7 @@ struct PopoverRootView: View {
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
 
-            Text("Time Zones")
+            Text("Time Slider")
                 .font(.system(size: 13, weight: .semibold))
 
             Spacer()
