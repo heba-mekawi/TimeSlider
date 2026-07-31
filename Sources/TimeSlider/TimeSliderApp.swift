@@ -6,41 +6,11 @@ import SwiftUI
 struct TimeSliderApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
-    private var state: AppState { .shared }
-
+    /// The menu bar item is built in `MenuBarController`, not here — see that file for why
+    /// `MenuBarExtra` doesn't work for this app. SwiftUI still requires a `Scene`, so this
+    /// is an empty one; the app has no main menu to hang it off anyway.
     var body: some Scene {
-        // `.window` style is required: the default `.menu` style can't host a Slider.
-        MenuBarExtra {
-            PopoverRootView(state: state)
-        } label: {
-            MenuBarLabel(state: state)
-        }
-        .menuBarExtraStyle(.window)
-    }
-}
-
-/// The menu bar item itself. Shows a globe, plus the pinned city's live time when one
-/// is pinned. Carries its own ticker so the menu bar keeps time while the popover is shut.
-private struct MenuBarLabel: View {
-    let state: AppState
-
-    var body: some View {
-        Group {
-            if let pinned = state.pinnedZone, let timeZone = pinned.timeZone {
-                HStack(spacing: 3) {
-                    Image(systemName: "globe")
-                    Text("\(Formatters.abbreviate(city: pinned.city)) \(Formatters.time(state.now, in: timeZone))")
-                        .monospacedDigit()
-                }
-            } else {
-                Image(systemName: "globe")
-            }
-        }
-        .onReceive(
-            Timer.publish(every: 1, tolerance: 0.5, on: .main, in: .common).autoconnect()
-        ) { _ in
-            state.tick()
-        }
+        Settings { EmptyView() }
     }
 }
 
@@ -70,7 +40,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        // Smoke check: build the right-click menu and report what's actually in it, with
+        // whether each item's target responds to its selector. A menu whose Quit does
+        // nothing looks identical to a working one in a screenshot.
+        if environment["TIMESLIDER_SMOKE_MENU"] == "1" {
+            MenuBarController.shared.install()
+            let menu = MenuBarController.shared.makeContextMenu()
+            for item in menu.items {
+                if item.isSeparatorItem { print("menu: ---"); continue }
+                let wired = item.action.map { item.target?.responds(to: $0) ?? false } ?? false
+                print("menu: \(item.title) | key=\(item.keyEquivalent) | wired=\(wired)")
+            }
+            Task {
+                try? await Task.sleep(for: .seconds(0.5))
+                print("statusItem.visible=\(MenuBarController.shared.isStatusItemVisible)")
+                NSApp.terminate(nil)
+            }
+            return
+        }
+
         let snapshotPath = environment["TIMESLIDER_SNAPSHOT"]
+
+        // The normal path: the menu bar item is the entire app. Skipped for snapshot runs,
+        // which render one view and exit without ever needing a status item.
+        if snapshotPath == nil {
+            MenuBarController.shared.install()
+        }
+
         guard environment["TIMESLIDER_DEBUG_WINDOW"] == "1" || snapshotPath != nil else { return }
 
         applySnapshotState()
